@@ -44,11 +44,12 @@ Failures: `400` invalid coordinates, `413` body too large, `422` no place within
 
 ### GET /api/places?view=all|recent
 
-Returns every place with at least one drop in the chosen view. `view` defaults to `all`. `recent` counts drops from the last 30 days.
+Returns every place with at least one drop in the chosen view. `view` defaults to `all`. `recent` counts drops within the recent window. The response reports the window’s length as windowDays (30 by default, set on the device), so the page never assumes it.
 
 ```json
 {
   "view": "recent",
+  "windowDays": 30,
   "generatedAt": "2027-01-20T18:04:00Z",
   "places": [
     { "id": 5263045, "name": "Oshkosh", "region": "Wisconsin", "country": "US", "lat": 44.0247, "lon": -88.5426, "count": 3 }
@@ -68,7 +69,7 @@ Failures: `400` unknown view, `503` device busy.
 | `country` | string | Two-letter country code |
 | `lat`, `lon` | number | The place’s own coordinates, never the visitor’s |
 | `count` | integer | Drops in the requested view (`all` or `recent`) |
-| `recentCount` | integer | Last-30-day drops; only in the `POST /api/drops` response, where `count` is the all-time total |
+| `recentCount` | integer | Drops within the recent window; only in the `POST /api/drops` response, where `count` is the all-time total |
 
 Every error uses one shape, with a stable `error` code for the page to act on and a human-readable `message`:
 
@@ -76,7 +77,7 @@ Every error uses one shape, with a stable `error` code for the page to act on an
 { "error": "rate_limited", "message": "One drop at a time. Try again in a few minutes." }
 ```
 
-Codes: `invalid_coordinates`, `body_too_large`, `no_place_nearby`, `rate_limited`, `unknown_view`, `unavailable`.
+Codes: `invalid_coordinates`, `body_too_large`, `no_place_nearby`, `rate_limited`, `unknown_view`, `not_found` (404, for an unknown path or method), `unavailable`.
 
 ## Caching and limits
 
@@ -87,14 +88,14 @@ Codes: `invalid_coordinates`, `body_too_large`, `no_place_nearby`, `rate_limited
 | `GET /api/places` | `public, max-age=60` | Same for everyone; a minute-old map is fine, and caching shields the chip from bursts |
 
 - **Request bodies** are capped at 256 bytes, and anything larger gets `413` before it’s parsed.
-- **Rate limit on drops:** a fixed number per visitor address per time window. A refused drop gets `429` with a `Retry-After` header in seconds. Cloudflare rules add a second, coarser limit in front.
+- **Rate limit on drops:** one drop per visitor address per 60 seconds by default (GUESTMAP\_DROP\_COOLDOWN\_SECONDS on the device). Drops that fail don’t start the cooldown. A refused drop gets `429` with a `Retry-After` header in seconds. Cloudflare rules add a second, coarser limit in front.
 - **Timeouts:** the device closes any connection that hasn’t sent a complete request within a few seconds.
 
 ## Open questions and later additions
 
 **Open questions**
 
-- Rate limit numbers: how many drops per visitor per window, and how long the window is.
+- Whether 60 seconds is the right cooldown once real traffic arrives.
 - Maximum snap distance before `422 no_place_nearby`.
 - Whether `GET /api/places` needs paging once there are thousands of places.
 - Exact request timeout on the device.
@@ -104,3 +105,4 @@ Codes: `invalid_coordinates`, `body_too_large`, `no_place_nearby`, `rate_limited
 - `GET /api/export`: a full data dump for the nightly backup from `pi5`.
 - A way to correct an inflated circle (admin only).
 - Live chip vitals for the page (uptime, memory, requests served).
+- Visitor-chosen recent windows (for example, 7, 30, or 90 days) through a `days` parameter. The device keeps daily counts for up to 90 days from the start, so this needs no storage change.
