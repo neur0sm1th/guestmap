@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Guestmap</title>
+  </head>
+  <body>
+    <header class="bar">
+      <h1>Guestmap</h1>
+      <div class="views" role="group" aria-label="Which drops to show">
+        <button type="button" data-view="recent">Recent</button>
+        <button type="button" data-view="all" aria-pressed="true">All time</button>
+      </div>
+    </header>
+
+    <main id="map" aria-label="Map of visitor drops"></main>
+
+    <section class="panel">
+      <p class="hint">Drag the pin to where you are (or anywhere you like), then drop it.</p>
+      <div class="actions">
+        <button type="button" id="drop" class="primary">Drop here</button>
+        <span id="status" role="status" aria-live="polite"></span>
+      </div>
+      <p class="fine">
+        We suggest a spot based on your connection. Nothing is saved unless you drop a pin, and drops
+        are counted by town or city, never by exact location.
+      </p>
+    </section>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

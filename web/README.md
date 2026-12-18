@@ -1,0 +1,29 @@
+# Guestmap web front end
+
+The page visitors see: a Leaflet map with proportional circles, a draggable pin, and a Drop here button. TypeScript, built with Vite.
+
+## Run it locally
+
+```powershell
+cd web
+npm install
+npm run dev
+```
+
+Open the URL Vite prints (usually http://localhost:5173).
+
+`npm run dev` includes a mock API (`mock/mockApi.ts`) that follows `docs/api/api-v1.md`, so the page works without the ESP32. The mock:
+
+- seeds about a dozen places with drops, using a 20-place sample list (`mock/places.ts`, mock IDs)
+- suggests a spot near Oshkosh from `/api/whereami`; start with `$env:MOCK_NO_LOCATION=1; npm run dev` to test the "no suggestion" path
+- rate-limits drops to one every 3 seconds, snaps drops within 150 km, and answers out-of-range drops with `no_place_nearby`
+- uses a 30-day recent window; start with `$env:MOCK_RECENT_WINDOW_DAYS=7; npm run dev` to try another length
+- keeps data in memory, so it resets when the dev server restarts
+
+## Build
+
+```powershell
+npm run build
+```
+
+Type-checks, then writes static files to `dist/`. These are what the ESP32 will eventually serve.
