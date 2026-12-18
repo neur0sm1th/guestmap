@@ -1,0 +1,48 @@
+#pragma once
+
+// The place list plus drop counts for the places that have any.
+// The list itself is read-only (it will live in flash); counts are sparse,
+// so memory grows with places visited, not with the size of the list.
+
+#include <cstddef>
+#include <map>
+
+#include "counts.h"
+#include "geo.h"
+
+namespace guestmap {
+
+// Display details for a place, parallel to its PlaceLocation.
+struct PlaceInfo {
+  const char* name;
+  const char* region;   // "" when the list has none
+  const char* country;  // two-letter code
+};
+
+class PlaceStore {
+ public:
+  // `locations` and `info` are parallel arrays of `count` entries.
+  // The store keeps pointers; the arrays must outlive it.
+  PlaceStore(const PlaceLocation* locations, const PlaceInfo* info, size_t count);
+
+  size_t size() const { return count_; }
+  const PlaceLocation& location(size_t index) const { return locations_[index]; }
+  const PlaceInfo& info(size_t index) const { return info_[index]; }
+
+  // Index of the place nearest `point` within maxKm, or false if none.
+  bool snap(Coord point, double maxKm, size_t* index) const;
+
+  // Records a drop and returns the place's updated counts.
+  const PlaceCounts& addDrop(size_t index, DayNumber day);
+
+  // Places with at least one drop, keyed by index (sorted, so output is stable).
+  const std::map<size_t, PlaceCounts>& counts() const { return counts_; }
+
+ private:
+  const PlaceLocation* locations_;
+  const PlaceInfo* info_;
+  size_t count_;
+  std::map<size_t, PlaceCounts> counts_;
+};
+
+}  // namespace guestmap
