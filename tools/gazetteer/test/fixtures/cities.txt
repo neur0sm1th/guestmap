@@ -1,0 +1,5 @@
+6167865	Toronto	Toronto		43.70011	-79.4163	P	PPLA	CA		08				2600000		175	America/Toronto	2024-01-01
+6948711	Scarborough	Scarborough		43.77223	-79.25666	P	PPLX	CA		08				600000		150	America/Toronto	2024-01-01
+9999001	Little Hamlet	Little Hamlet		44.0	-80.0	P	PPL	CA		08				3000		200	America/Toronto	2024-01-01
+4887398	Chicago	Chicago		41.85003	-87.65005	P	PPLA2	US		IL				2746388		180	America/Chicago	2024-01-01
+4568127	San Juan	San Juan		18.46633	-66.10572	P	PPLC	PR		00				418140		10	America/Puerto_Rico	2024-01-01

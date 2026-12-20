@@ -1,0 +1,44 @@
+# Gazetteer generator
+
+Builds Guestmap's place list from public data, following ADR-0004:
+
+- **US (50 states and DC):** every incorporated place, plus census-designated places (CDPs) of 1,000 people or more. Source: U.S. Census Bureau.
+- **Everywhere else, including Puerto Rico:** places of 5,000 people or more, leaving out neighborhoods and historical places. Source: GeoNames (CC BY 4.0).
+
+The rules live in `src/rules.ts`.
+
+## Inputs
+
+Put these four files in `data/` (ignored by Git, so record the download date somewhere if it matters):
+
+| File | Where it comes from |
+| --- | --- |
+| `cities5000.txt` | `cities5000.zip` from https://download.geonames.org/export/dump/ (unzip it) |
+| `admin1CodesASCII.txt` | Same GeoNames folder (state and province names) |
+| `*Gaz_place_national.txt` | Census Gazetteer files, "Places" national file: https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html (unzip it) |
+| `census-pop-2020.json` | 2020 Census population for every place, from the Census API (below) |
+
+In PowerShell, from this folder:
+
+```powershell
+mkdir data
+cd data
+Invoke-WebRequest https://download.geonames.org/export/dump/cities5000.zip -OutFile cities5000.zip
+Expand-Archive cities5000.zip .
+Invoke-WebRequest https://download.geonames.org/export/dump/admin1CodesASCII.txt -OutFile admin1CodesASCII.txt
+Invoke-WebRequest "https://api.census.gov/data/2020/dec/pl?get=P1_001N&for=place:*&in=state:*" -OutFile census-pop-2020.json
+# Then download and unzip the Census "Places" national Gazetteer file into this folder by hand.
+cd ..
+```
+
+## Run
+
+```powershell
+npm install
+npm test        # rules, checked against small samples in test/fixtures
+npm run build   # reads data/, writes out/places.json and prints a summary
+```
+
+The summary shows counts per source, an estimate of the list's size on the chip, and spot checks for a few known places (Oshkosh, Omro, Cicero, Chicago, Toronto).
+
+`out/places.json` records the source file names, the rules, and the counts alongside the places, so any list can be traced back to how it was made. Turning it into firmware data comes next.
