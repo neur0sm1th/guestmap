@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About Guestmap</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body class="doc">
+    <header class="bar">
+      <h1><a href="/">Guestmap</a></h1>
+      <a href="/" class="back">Back to the map</a>
+    </header>
+
+    <main class="about">
+      <h2>About Guestmap</h2>
+      <p>
+        Guestmap is a guestbook in map form. Visitors drop a pin to say "I was here," and each drop
+        grows a circle for their town or city. Over time the circles show where visitors come from.
+      </p>
+
+      <h3>How drops are counted</h3>
+      <p>
+        A drop snaps to the nearest named place and adds one to that place's count. That's all that's
+        kept: a count per place. No exact locations, no names, and no accounts. Your connection's
+        address is held in memory for a minute or so to stop repeat drops, and it's never saved.
+      </p>
+
+      <h3>Which places count</h3>
+      <p>
+        In the United States, every incorporated city, village, and town counts as its own place, no
+        matter how small. Unincorporated communities that the Census Bureau tracks count if they have
+        at least 1,000 people. Everywhere else, a place counts if it has at least 5,000 people.
+      </p>
+      <p>
+        When circles would overlap, the map draws them as one circle with the combined count, named
+        for the place with the most drops. Zoom in and they separate. From far away, Cicero is part
+        of Chicago; up close, it's Cicero.
+      </p>
+
+      <h3>What it runs on</h3>
+      <p>
+        An ESP32 chip the size of a postage stamp on a shelf in Oshkosh, Wisconsin, is serving this
+        site and counting every pin drop. It is behind Cloudflare's network, so the chip never faces the
+        open internet directly.
+      </p>
+
+      <h3>Source code</h3>
+      <p>
+        Guestmap's code, including the script that builds the place list, is on
+        <a href="https://github.com/neur0sm1th/guestmap">GitHub</a>. If you want the place list for
+        a project of your own, you're welcome to it. Please keep the GeoNames credit below.
+      </p>
+
+      <h3>Credits</h3>
+      <ul>
+        <li>Map tiles and data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</li>
+        <li>Place data from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0) and the U.S. Census Bureau</li>
+        <li>Map drawn with <a href="https://leafletjs.com/">Leaflet</a></li>
+      </ul>
+    </main>
+  </body>
+</html>

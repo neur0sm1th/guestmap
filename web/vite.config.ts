@@ -5,4 +5,13 @@ import { mockApi } from "./mock/mockApi.ts";
 // following docs/api/api-v1.md. `npm run build` produces plain static files.
 export default defineConfig({
   plugins: [mockApi()],
+  build: {
+    rollupOptions: {
+      // Two pages: the map and the About page.
+      input: {
+        main: "index.html",
+        about: "about.html",
+      },
+    },
+  },
 });
