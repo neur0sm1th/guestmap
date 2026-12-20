@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Plugin } from "vite";
-import { MOCK_PLACES, SEED_COUNTS, type MockPlace } from "./places.ts";
+import { loadPlaces } from "./loadPlaces.ts";
+import { SEED_COUNTS, type MockPlace } from "./places.ts";
 
 // In-memory mock of the Guestmap API (docs/api/api-v1.md), used only by `npm run dev`.
 // Data resets whenever the dev server restarts.
@@ -20,16 +21,23 @@ interface PlaceState {
   recentDrops: number[]; // timestamps (ms) of drops within the recent window
 }
 
+let places: MockPlace[] = [];
 const state = new Map<number, PlaceState>();
 const lastDropByIp = new Map<string, number>();
 
 function seed(): void {
   const now = Date.now();
-  for (const place of MOCK_PLACES) {
+  const loaded = loadPlaces();
+  places = loaded.places;
+  console.log(`  Guestmap mock: using the ${loaded.source}`);
+  for (const place of places) {
     state.set(place.id, { place, allCount: 0, recentDrops: [] });
   }
-  for (const [id, all, recent] of SEED_COUNTS) {
-    const s = state.get(id);
+  for (const [name, country, region, all, recent] of SEED_COUNTS) {
+    const place = places.find(
+      (p) => p.name === name && p.country === country && (region === "" || p.region === region),
+    );
+    const s = place && state.get(place.id);
     if (!s) continue;
     s.allCount = all;
     for (let i = 0; i < recent; i++) {
@@ -55,7 +63,7 @@ function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number): num
 function nearestPlace(lat: number, lon: number): MockPlace | null {
   let best: MockPlace | null = null;
   let bestKm = Infinity;
-  for (const place of MOCK_PLACES) {
+  for (const place of places) {
     const km = distanceKm(lat, lon, place.lat, place.lon);
     if (km < bestKm) {
       bestKm = km;

@@ -14,7 +14,8 @@ Open the URL Vite prints (usually http://localhost:5173).
 
 `npm run dev` includes a mock API (`mock/mockApi.ts`) that follows `docs/api/api-v1.md`, so the page works without the ESP32. The mock:
 
-- seeds about a dozen places with drops, using a 20-place sample list (`mock/places.ts`, mock IDs)
+- uses the generated place list (`tools/gazetteer/out/places.json`) when it has been built, otherwise a 20-place sample (`mock/places.ts`); start with `$env:MOCK_SAMPLE_PLACES=1; npm run dev` to force the sample. The terminal says which one it loaded
+- seeds about a dozen places with drops (by name, so the seeds work with either list)
 - suggests a spot near Oshkosh from `/api/whereami`; start with `$env:MOCK_NO_LOCATION=1; npm run dev` to test the "no suggestion" path
 - rate-limits drops to one every 3 seconds, snaps drops within 150 km, and answers out-of-range drops with `no_place_nearby`
 - uses a 30-day recent window; start with `$env:MOCK_RECENT_WINDOW_DAYS=7; npm run dev` to try another length

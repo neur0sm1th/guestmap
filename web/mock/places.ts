@@ -1,5 +1,6 @@
-// A tiny stand-in for the real place list (gazetteer). IDs are mock values,
-// not GeoNames IDs. Coordinates are approximate city centers.
+// A tiny stand-in for the real place list, used when the generated list
+// (tools/gazetteer/out/places.json) hasn't been built. IDs are mock values.
+// Coordinates are approximate city centers.
 export interface MockPlace {
   id: number;
   name: string;
@@ -32,17 +33,19 @@ export const MOCK_PLACES: MockPlace[] = [
   { id: 20, name: "São Paulo", region: "", country: "BR", lat: -23.5505, lon: -46.6333 },
 ];
 
-// Starting counts so the map isn't empty: [placeId, all-time drops, drops in the last 30 days]
-export const SEED_COUNTS: [number, number, number][] = [
-  [1, 14, 4],
-  [2, 5, 1],
-  [4, 3, 0],
-  [5, 8, 2],
-  [6, 6, 0],
-  [7, 21, 5],
-  [8, 2, 1],
-  [9, 4, 0],
-  [10, 9, 2],
-  [16, 3, 1],
-  [18, 1, 0],
+// Starting counts so the map isn't empty. Places are named rather than given IDs,
+// so the same seeds work with this sample list and with the generated place list.
+// [name, country, region ("" matches any), all-time drops, drops in the recent window]
+export const SEED_COUNTS: [string, string, string, number, number][] = [
+  ["Oshkosh", "US", "Wisconsin", 14, 4],
+  ["Appleton", "US", "Wisconsin", 5, 1],
+  ["Green Bay", "US", "Wisconsin", 3, 0],
+  ["Milwaukee", "US", "Wisconsin", 8, 2],
+  ["Madison", "US", "Wisconsin", 6, 0],
+  ["Chicago", "US", "Illinois", 21, 5],
+  ["Cicero", "US", "Illinois", 2, 1],
+  ["Minneapolis", "US", "Minnesota", 4, 0],
+  ["New York", "US", "New York", 9, 2],
+  ["London", "GB", "England", 3, 1],
+  ["Tokyo", "JP", "", 1, 0],
 ];
