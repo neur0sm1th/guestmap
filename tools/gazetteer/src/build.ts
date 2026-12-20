@@ -20,7 +20,7 @@ const files = {
 };
 
 const read = (path: string) => readFileSync(path, "utf8");
-const { places, stats } = buildPlaces({
+const { places, stats, unmatchedCdps } = buildPlaces({
   census: parseCensusGazetteer(read(files.census)),
   population: parseCensusPopulation(read(files.population)),
   geonames: parseGeoNamesCities(read(files.geonames)),
@@ -32,6 +32,7 @@ const output = {
   sources: Object.fromEntries(Object.entries(files).map(([k, v]) => [k, v.split(/[\\/]/).pop()])),
   rules: { cdpFloor: CDP_FLOOR, worldFloor: WORLD_FLOOR, excludedFeatureCodes: [...EXCLUDED_FEATURE_CODES] },
   stats,
+  unmatchedCdps,
   places,
 };
 
@@ -42,15 +43,21 @@ writeFileSync(outPath, JSON.stringify(output, null, 1));
 console.log(`Wrote ${outPath}`);
 console.log(`  US incorporated places: ${stats.censusIncorporated.toLocaleString()}`);
 console.log(`  US CDPs (${CDP_FLOOR.toLocaleString()}+): ${stats.censusCdps.toLocaleString()}`);
-if (stats.censusCdpsMissingPopulation > 0) {
-  console.log(`  ! CDPs with no population match: ${stats.censusCdpsMissingPopulation.toLocaleString()} (left out)`);
+if (unmatchedCdps.length > 0) {
+  console.log(`  ! CDPs with no population match: ${unmatchedCdps.length.toLocaleString()} (left out)`);
+  console.log(`    Sample (all are listed under unmatchedCdps in ${outPath}):`);
+  for (const c of sample(unmatchedCdps, 15)) console.log(`      ${c.geoid}  ${c.name}, ${c.state}`);
 }
 console.log(`  Elsewhere (${WORLD_FLOOR.toLocaleString()}+): ${stats.geonames.toLocaleString()}`);
 console.log(`  Total: ${stats.total.toLocaleString()}`);
 console.log(`  Estimated size on the chip: ${(estimateFlashBytes(places) / 1024 / 1024).toFixed(2)} MB`);
 
 spotCheck(places, [
-  ["Oshkosh", "US"], ["Omro", "US"], ["Cicero", "US"], ["Chicago", "US"], ["Toronto", "CA"],
+  ["Oshkosh", "US", "Wisconsin"],
+  ["Omro", "US", "Wisconsin"],
+  ["Cicero", "US", "Illinois"],
+  ["Chicago", "US", "Illinois"],
+  ["Toronto", "CA", "Ontario"],
 ]);
 
 // The firmware's layout: PlaceLocation (12 bytes) and PlaceInfo (3 pointers, 12 bytes) per place,
@@ -67,13 +74,24 @@ function estimateFlashBytes(list: Place[]): number {
   return bytes;
 }
 
-function spotCheck(list: Place[], checks: [string, string][]): void {
+// Each check names one specific place (name, country, and region), since names repeat:
+// there's an Oshkosh in Nebraska and a Cicero in Indiana too.
+function spotCheck(list: Place[], checks: [string, string, string][]): void {
   console.log("  Spot checks:");
-  for (const [name, country] of checks) {
-    const hits = list.filter((p) => p.name === name && p.country === country);
-    const where = hits.map((p) => p.region || p.country).join(", ");
-    console.log(`    ${hits.length ? "ok " : "MISSING"} ${name}, ${country}${where ? ` (${where})` : ""}`);
+  for (const [name, country, region] of checks) {
+    const hits = list.filter((p) => p.name === name && p.country === country && p.region === region);
+    const label = `${name}, ${region}, ${country}`;
+    if (hits.length === 1) console.log(`    ok      ${label}`);
+    else if (hits.length === 0) console.log(`    MISSING ${label}`);
+    else console.log(`    ${hits.length}x     ${label} (listed more than once)`);
   }
+}
+
+// Evenly spaced picks, so the sample spans the whole list (it's sorted by state).
+function sample<T>(items: T[], count: number): T[] {
+  if (items.length <= count) return items;
+  const step = items.length / count;
+  return Array.from({ length: count }, (_, i) => items[Math.floor(i * step)]);
 }
 
 function findFile(dir: string, match: (name: string) => boolean): string {

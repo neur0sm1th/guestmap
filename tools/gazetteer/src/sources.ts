@@ -83,6 +83,11 @@ export function parseCensusGazetteer(text: string): CensusPlace[] {
 // [["P1_001N","state","place"],["2464","01","00100"], ...]
 // Returns a map from GEOID ("0100100") to population.
 export function parseCensusPopulation(json: string): Map<string, number> {
+  if (json.trimStart().startsWith("<")) {
+    throw new Error(
+      "census-pop-2020.json is a web page, not data. The Census API now needs a key; see README.md.",
+    );
+  }
   const rows = JSON.parse(json) as string[][];
   const header = rows[0];
   const [pop, state, place] = ["P1_001N", "state", "place"].map((h) => header.indexOf(h));

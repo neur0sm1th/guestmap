@@ -19,8 +19,20 @@ export interface Stats {
   total: number;
 }
 
-export function buildPlaces(input: Inputs): { places: Place[]; stats: Stats } {
+// A CDP left out because the population file has no row for its GEOID.
+export interface UnmatchedCdp {
+  geoid: string;
+  name: string;
+  state: string;
+}
+
+export function buildPlaces(input: Inputs): {
+  places: Place[];
+  stats: Stats;
+  unmatchedCdps: UnmatchedCdp[];
+} {
   const places: Place[] = [];
+  const unmatchedCdps: UnmatchedCdp[] = [];
   const stats: Stats = {
     censusIncorporated: 0, censusCdps: 0, censusCdpsMissingPopulation: 0, geonames: 0, total: 0,
   };
@@ -30,7 +42,10 @@ export function buildPlaces(input: Inputs): { places: Place[]; stats: Stats } {
   for (const c of input.census) {
     if (c.usps === "PR") continue;
     const pop = input.population.get(c.geoid);
-    if (c.funcstat === "S" && pop === undefined) stats.censusCdpsMissingPopulation++;
+    if (c.funcstat === "S" && pop === undefined) {
+      stats.censusCdpsMissingPopulation++;
+      unmatchedCdps.push({ geoid: c.geoid, name: c.name, state: c.usps });
+    }
     if (!keepCensusPlace(c.funcstat, pop)) continue;
     if (c.funcstat === "A") stats.censusIncorporated++;
     else stats.censusCdps++;
@@ -65,7 +80,7 @@ export function buildPlaces(input: Inputs): { places: Place[]; stats: Stats } {
   places.sort((a, b) => a.id - b.id);
   assertUniqueIds(places);
   stats.total = places.length;
-  return { places, stats };
+  return { places, stats, unmatchedCdps };
 }
 
 function assertUniqueIds(places: Place[]): void {

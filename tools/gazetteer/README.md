@@ -26,10 +26,15 @@ cd data
 Invoke-WebRequest https://download.geonames.org/export/dump/cities5000.zip -OutFile cities5000.zip
 Expand-Archive cities5000.zip .
 Invoke-WebRequest https://download.geonames.org/export/dump/admin1CodesASCII.txt -OutFile admin1CodesASCII.txt
-Invoke-WebRequest "https://api.census.gov/data/2020/dec/pl?get=P1_001N&for=place:*&in=state:*" -OutFile census-pop-2020.json
+$key = "YOUR_CENSUS_API_KEY"   # free; see "Census API key" below
+Invoke-WebRequest "https://api.census.gov/data/2020/dec/pl?get=P1_001N&for=place:*&in=state:*&key=$key" -OutFile census-pop-2020.json
 # Then download and unzip the Census "Places" national Gazetteer file into this folder by hand.
 cd ..
 ```
+
+### Census API key
+
+The Census API requires a key for every request; without one it answers with a "Missing Key" web page instead of data. Keys are free: request one at https://api.census.gov/data/key_signup.html and it arrives by email. Keep it out of the repo (it's only used for this download, and `data/` is ignored by Git).
 
 ## Run
 

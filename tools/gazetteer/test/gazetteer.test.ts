@@ -9,7 +9,7 @@ import { CENSUS_ID_OFFSET } from "../src/types.ts";
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
 
-const { places, stats } = buildPlaces({
+const { places, stats, unmatchedCdps } = buildPlaces({
   census: parseCensusGazetteer(fixture("census-places.txt")),
   population: parseCensusPopulation(fixture("census-pop-2020.json")),
   geonames: parseGeoNamesCities(fixture("cities.txt")),
@@ -26,6 +26,7 @@ test("keeps CDPs at or above the floor and drops the rest", () => {
   assert.ok(!names.includes("Small Pond"));
   assert.ok(!names.includes("Nowhere"));
   assert.equal(stats.censusCdpsMissingPopulation, 1);
+  assert.deepEqual(unmatchedCdps, [{ geoid: "5599993", name: "Nowhere", state: "WI" }]);
 });
 
 test("outside the US, applies the floor and skips neighborhoods", () => {
