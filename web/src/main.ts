@@ -5,7 +5,8 @@ import { ApiError, dropAt, getPlaces, whereAmI, type Place, type View } from "./
 
 // ---- Map setup ----
 
-const map = L.map("map", { worldCopyJump: true }).setView([20, 0], 2);
+// doubleClickZoom is off because double-click moves the pin instead (see below).
+const map = L.map("map", { worldCopyJump: true, doubleClickZoom: false }).setView([20, 0], 2);
 
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 18,
@@ -36,6 +37,18 @@ const pinIcon = L.divIcon({
 });
 
 const pin = L.marker([20, 0], { draggable: true, icon: pinIcon, autoPan: true, zIndexOffset: 1000 }).addTo(map);
+
+// Double-click (or double-tap) moves the pin there and zooms in on it, which is quicker
+// than dragging when the spot is far away or small. It only places the pin; dropping
+// still takes the Drop here button.
+const DOUBLE_CLICK_ZOOM_STEP = 2;
+const DOUBLE_CLICK_MAX_ZOOM = 13; // about city level; zooming further is up to the visitor
+
+map.on("dblclick", (e: L.LeafletMouseEvent) => {
+  pin.setLatLng(e.latlng);
+  const zoom = Math.max(map.getZoom(), Math.min(map.getZoom() + DOUBLE_CLICK_ZOOM_STEP, DOUBLE_CLICK_MAX_ZOOM));
+  map.setView(e.latlng, zoom);
+});
 
 // ---- State and UI ----
 
