@@ -16,13 +16,12 @@ int64_t RateLimiter::retryAfter(const std::string& client, int64_t nowSeconds) c
 void RateLimiter::record(const std::string& client, int64_t nowSeconds) {
   if (maxClients_ == 0) return;
   if (lastAction_.size() >= maxClients_ && lastAction_.find(client) == lastAction_.end()) {
-    prune(nowSeconds);
+    makeRoom(nowSeconds);
   }
   lastAction_[client] = nowSeconds;
 }
 
-void RateLimiter::prune(int64_t nowSeconds) {
-  // Drop everyone whose cooldown has passed; they'd be allowed anyway.
+void RateLimiter::forgetExpired(int64_t nowSeconds) {
   for (auto it = lastAction_.begin(); it != lastAction_.end();) {
     if (nowSeconds - it->second >= cooldown_) {
       it = lastAction_.erase(it);
@@ -30,6 +29,10 @@ void RateLimiter::prune(int64_t nowSeconds) {
       ++it;
     }
   }
+}
+
+void RateLimiter::makeRoom(int64_t nowSeconds) {
+  forgetExpired(nowSeconds);
   // Still full (a burst of distinct clients): forget the oldest to stay bounded.
   while (lastAction_.size() >= maxClients_) {
     auto oldest = lastAction_.begin();

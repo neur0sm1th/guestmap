@@ -20,6 +20,7 @@
 namespace {
 
 constexpr std::size_t kMaxDiscardBytes = 4096;
+constexpr uint32_t kForgetEveryMs = 15000;
 
 // The default is 1024 bytes for all of a request's headers together, which a browser's
 // headers plus the ones Cloudflare adds can go over. Memory is used only as needed.
@@ -151,11 +152,19 @@ bool addRoute(httpd_handle_t server, const char* uri, httpd_method_t method, esp
   return httpd_register_uri_handler(server, &route) == ESP_OK;
 }
 
+httpd_handle_t server = nullptr;
+
+guestmap::RateLimiter limiter(guestmap::config::kDropCooldownSeconds, guestmap::config::kRateLimitMaxClients);
+
+// Runs on the server's own task, which is the only one allowed to use the limiter.
+void forgetExpiredAddresses(void*) {
+  int64_t now = 0;
+  if (clockNow(&now)) limiter.forgetExpired(now);
+}
+
 }  // namespace
 
 bool webServerBegin(guestmap::PlaceStore& store, guestmap::DropLog& log) {
-  static guestmap::RateLimiter limiter(guestmap::config::kDropCooldownSeconds,
-                                       guestmap::config::kRateLimitMaxClients);
   static guestmap::ApiContext context{
       store, limiter, log, guestmap::config::kRecentWindowDays, guestmap::config::kMaxSnapKm,
       guestmap::config::kMaxRequestBodyBytes};
@@ -170,11 +179,17 @@ bool webServerBegin(guestmap::PlaceStore& store, guestmap::DropLog& log) {
 #warning "This ESP32 platform is too old to raise the request header limit. Requests through Cloudflare may fail."
 #endif
 
-  httpd_handle_t server = nullptr;
   if (httpd_start(&server, &config) != ESP_OK) return false;
 
   // The first match wins, so the catch-all for static files goes last.
   return addRoute(server, "/api/*", HTTP_GET, handleApiRequest, &context) &&
          addRoute(server, "/api/*", HTTP_POST, handleApiRequest, &context) &&
          addRoute(server, "/*", HTTP_GET, handleStatic);
+}
+
+void webServerLoop() {
+  static uint32_t lastMs = 0;
+  if (server == nullptr || millis() - lastMs < kForgetEveryMs) return;
+  lastMs = millis();
+  httpd_queue_work(server, forgetExpiredAddresses, nullptr);
 }

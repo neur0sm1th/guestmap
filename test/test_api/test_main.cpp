@@ -259,6 +259,19 @@ void test_places_is_unavailable_when_saved_drops_did_not_load() {
   TEST_ASSERT_EQUAL_INT(503, handleApi(get("/api/places"), broken).status);
 }
 
+void test_rate_limiter_forgets_addresses_once_their_cooldown_passes() {
+  RateLimiter limiter60(60, 100);
+  limiter60.record("early", kNow);
+  limiter60.record("late", kNow + 30);
+  limiter60.forgetExpired(kNow + 59);
+  TEST_ASSERT_EQUAL_size_t(2, limiter60.trackedClients());
+  limiter60.forgetExpired(kNow + 60);
+  TEST_ASSERT_EQUAL_size_t(1, limiter60.trackedClients());
+  TEST_ASSERT_EQUAL_INT64(30, limiter60.retryAfter("late", kNow + 60));  // still cooling down
+  limiter60.forgetExpired(kNow + 90);
+  TEST_ASSERT_EQUAL_size_t(0, limiter60.trackedClients());
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_whereami_rounds_cloudflare_location);
@@ -279,5 +292,6 @@ int main() {
   RUN_TEST(test_rate_limiter_memory_is_bounded);
   RUN_TEST(test_drop_that_cannot_be_saved_is_an_error_without_using_the_cooldown);
   RUN_TEST(test_places_is_unavailable_when_saved_drops_did_not_load);
+  RUN_TEST(test_rate_limiter_forgets_addresses_once_their_cooldown_passes);
   return UNITY_END();
 }

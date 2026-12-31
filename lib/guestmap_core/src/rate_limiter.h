@@ -20,6 +20,10 @@ class RateLimiter {
   // Records that the client acted now. Call only when the action succeeded.
   void record(const std::string& client, int64_t nowSeconds);
 
+  // Forgets every client whose cooldown has passed. Call this regularly: it's what keeps
+  // the About page's promise that addresses are held for only a minute or so.
+  void forgetExpired(int64_t nowSeconds);
+
   size_t trackedClients() const { return lastAction_.size(); }
 
  private:
@@ -27,7 +31,7 @@ class RateLimiter {
   size_t maxClients_;
   std::unordered_map<std::string, int64_t> lastAction_;
 
-  void prune(int64_t nowSeconds);
+  void makeRoom(int64_t nowSeconds);
 };
 
 }  // namespace guestmap

@@ -76,5 +76,6 @@ void setup() {
 void loop() {
   wifiLoop();
   clockLoop();
+  webServerLoop();
   delay(50);
 }
