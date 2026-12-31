@@ -14,3 +14,6 @@ include/secrets.h
 
 # Built from web/ by `npm run build` (ADR-0003)
 src/generated/
+
+# Drops being restored to a board (tools/restore)
+/data/

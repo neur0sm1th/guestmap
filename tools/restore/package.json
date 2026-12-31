@@ -1,0 +1,11 @@
+{
+  "name": "guestmap-restore",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Turns nightly Guestmap backups into a drop log the chip can read (ADR-0006).",
+  "scripts": {
+    "restore": "node src/restore.js",
+    "test": "node --test"
+  }
+}

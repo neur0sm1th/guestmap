@@ -35,3 +35,11 @@ Until now, counts lived only in memory, so every restart or power cut cleared th
 - The logic is in `guestmap_core` behind a small storage interface, so power cuts and failures are tested on the PC. The flash code in `src/flash_storage.cpp` is tested on the device.
 - Counts in memory, about 200 bytes per visited place, now go in PSRAM, which leaves the chip's internal memory for Wi-Fi.
 - **The only copy is on the chip.** Erasing the whole flash, or losing the board, loses the drops. A regular copy kept somewhere else is worth adding before or soon after launch.
+
+## Amendment 1: Backup and restore
+
+Dec 31, 2026
+
+- **Backup:** `guestmap-backup.sh` on `pi5` saves both map views from the chip to `tape` every night, and goes offsite from there. The chip no longer holds the only copy.
+- **Restore:** `tools/restore/` turns those files back into a drop log, which PlatformIO uploads to the chip's file area. All-time counts come back exactly. Recent counts are worked out from the differences between nightly files.
+- The backups use the public API's answers rather than the log itself, so the chip needs no extra endpoint. The cost is that drops for places no longer in the list aren't backed up.
