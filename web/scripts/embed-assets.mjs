@@ -27,9 +27,17 @@ const CONTENT_TYPES = {
 };
 
 // Vite puts files with a content hash in their name under assets/, so they can
-// be cached forever. Everything else is checked for a new version each time.
+// be cached forever. Pictures from public/ keep their names but rarely change, so a day
+// is fine. Everything else (the pages) is checked for a new version each time.
 const IMMUTABLE = "public, max-age=31536000, immutable";
+const ONE_DAY = "public, max-age=86400";
 const REVALIDATE = "no-cache";
+
+function cacheControl(file) {
+  if (file.startsWith("assets/")) return IMMUTABLE;
+  if ([".png", ".svg", ".ico"].includes(extname(file))) return ONE_DAY;
+  return REVALIDATE;
+}
 
 function fail(message) {
   console.error(`embed-assets: ${message}`);
@@ -50,7 +58,7 @@ const assets = files.map((file) => {
   return {
     path: file === "index.html" ? "/" : `/${file}`,
     contentType,
-    cacheControl: file.startsWith("assets/") ? IMMUTABLE : REVALIDATE,
+    cacheControl: cacheControl(file),
     rawSize: raw.length,
     gz: gzipSync(raw, { level: 9 }),
   };

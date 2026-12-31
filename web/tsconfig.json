@@ -14,5 +14,5 @@
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "include": ["src", "mock", "vite.config.ts"]
+  "include": ["src", "mock", "test", "vite.config.ts"]
 }

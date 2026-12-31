@@ -30,3 +30,11 @@ npm run build
 Type-checks, writes static files to `dist/`, then gzips them into `src/generated/web_assets.h` for the firmware (ADR-0003). The ESP32 serves them from there.
 
 Run this before building the firmware, and again whenever anything in `web/` changes. Then upload from PlatformIO as usual. The build prints each file's size and fails if the gzipped total goes over 256 KB.
+
+## Tests
+
+```powershell
+npm test
+```
+
+Checks how overlapping circles are merged (`src/mergeCircles.ts`).

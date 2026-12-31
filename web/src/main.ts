@@ -2,6 +2,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "./style.css";
 import { ApiError, dropAt, getPlaces, whereAmI, type DroppedPlace, type Place, type View } from "./api.ts";
+import { mergeCircles, type Circle } from "./mergeCircles.ts";
 
 // ---- Map setup ----
 
@@ -21,11 +22,37 @@ function radiusFor(count: number): number {
   return Math.min(6 + 5 * Math.sqrt(count), 40);
 }
 
-function label(place: Place): string {
+function label({ place, count, others }: Circle): string {
   const where = [place.name, place.region || place.country].filter(Boolean).join(", ");
-  const drops = place.count === 1 ? "1 drop" : `${place.count} drops`;
-  return `${where}: ${drops}`;
+  const nearby = others === 0 ? "" : others === 1 ? " and 1 nearby place" : ` and ${others} nearby places`;
+  return `${where}${nearby}: ${count} ${count === 1 ? "drop" : "drops"}`;
 }
+
+// The places on the map now. Kept so circles can be merged again when the zoom changes.
+let shown: Place[] = [];
+
+function drawCircles(): void {
+  const placed = shown.map((place) => ({ place, ...pixels(place) }));
+  circles.clearLayers();
+  for (const circle of mergeCircles(placed, radiusFor)) {
+    L.circleMarker([circle.place.lat, circle.place.lon], {
+      radius: circle.radius,
+      color: "#1b1405",
+      weight: 1,
+      fillColor: "#f2b134",
+      fillOpacity: 0.65,
+    })
+      .bindTooltip(label(circle))
+      .addTo(circles);
+  }
+}
+
+function pixels(place: Place): { x: number; y: number } {
+  const { x, y } = map.project([place.lat, place.lon], map.getZoom());
+  return { x, y };
+}
+
+map.on("zoomend", drawCircles);
 
 // ---- The draggable pin ----
 
@@ -79,22 +106,9 @@ async function refresh(): Promise<void> {
   try {
     const response = await getPlaces(view);
     const { windowDays } = response;
-    const places = withOwnDrops(response.places, response.view);
+    shown = withOwnDrops(response.places, response.view);
     recentButton.textContent = `Recent (${windowDays} days)`;
-    circles.clearLayers();
-    // Draw the biggest circles first so smaller neighbors (Cicero next to Chicago) stay on top and hoverable.
-    places.sort((a, b) => b.count - a.count);
-    for (const place of places) {
-      L.circleMarker([place.lat, place.lon], {
-        radius: radiusFor(place.count),
-        color: "#1b1405",
-        weight: 1,
-        fillColor: "#f2b134",
-        fillOpacity: 0.65,
-      })
-        .bindTooltip(label(place))
-        .addTo(circles);
-    }
+    drawCircles();
   } catch (err) {
     setStatus(err instanceof ApiError ? err.message : "Couldn't load the map data.");
   }
