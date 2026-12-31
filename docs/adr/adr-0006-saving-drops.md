@@ -2,7 +2,7 @@
 
 Dec 31, 2026 · @Matt Mutz
 
-**Decision:** Drops are saved to a log file on the chip's flash, one small record per drop, and the counts are rebuilt from it at startup. When the log gets long, it's condensed into totals per place and day. A drop that can't be saved is refused, not counted. Proposed.
+**Decision:** Drops are saved to a log file on the chip's flash, one small record per drop, and the counts are rebuilt from it at startup. When the log gets long, it's condensed into totals per place and day. A drop that can't be saved is refused, not counted. Accepted.
 
 ## Context
 

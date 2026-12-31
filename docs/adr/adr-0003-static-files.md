@@ -2,7 +2,7 @@
 
 Dec 20, 2026 · @Matt Mutz
 
-**Decision:** The web front end is gzipped at build time and embedded in the firmware image as a generated C++ header, so one flash deploys the page and the firmware together. Proposed.
+**Decision:** The web front end is gzipped at build time and embedded in the firmware image as a generated C++ header, so one flash deploys the page and the firmware together. Accepted.
 
 ## Context
 

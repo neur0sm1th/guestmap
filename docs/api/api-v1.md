@@ -63,7 +63,7 @@ Failures: `400` unknown view, `503` device busy.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `id` | integer | The place’s ID in the place list (GeoNames ID if GeoNames is chosen) |
+| `id` | integer | The place’s ID in the place list: its GeoNames ID, or for U.S. places, 1,000,000,000 plus its Census GEOID |
 | `name` | string | Place name, such as “Oshkosh” |
 | `region` | string | State or province; empty when the list has none |
 | `country` | string | Two-letter country code |

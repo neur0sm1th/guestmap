@@ -2,7 +2,7 @@
 
 Dec 31, 2026 · @Matt Mutz
 
-**Decision:** The place list is compiled into the firmware as plain C++ arrays, sorted by latitude. To snap a drop, the chip starts at the drop's latitude and works outward, skipping places too far east or west, and stopping as soon as nothing left can be closer. Proposed.
+**Decision:** The place list is compiled into the firmware as plain C++ arrays, sorted by latitude. To snap a drop, the chip starts at the drop's latitude and works outward, skipping places too far east or west, and stopping as soon as nothing left can be closer. Accepted.
 
 ## Context
 
