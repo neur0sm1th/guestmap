@@ -37,10 +37,9 @@ function drawCircles(): void {
   for (const circle of mergeCircles(placed, radiusFor)) {
     L.circleMarker([circle.place.lat, circle.place.lon], {
       radius: circle.radius,
-      color: "#1b1405",
-      weight: 1,
-      fillColor: "#f2b134",
-      fillOpacity: 0.65,
+      className: "drop-circle", // colors are in style.css
+      weight: 1.5,
+      fillOpacity: 0.7,
     })
       .bindTooltip(label(circle))
       .addTo(circles);
