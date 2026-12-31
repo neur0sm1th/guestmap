@@ -2,6 +2,7 @@
 
 #include <Arduino.h>
 #include <esp_http_server.h>
+#include <esp_idf_version.h>
 #include <lwip/sockets.h>
 
 #include <cstring>
@@ -19,6 +20,10 @@
 namespace {
 
 constexpr std::size_t kMaxDiscardBytes = 4096;
+
+// The default is 1024 bytes for all of a request's headers together, which a browser's
+// headers plus the ones Cloudflare adds can go over. Memory is used only as needed.
+constexpr std::size_t kMaxHeaderBytes = 8192;
 
 esp_err_t sendError(httpd_req_t* req, const char* status, const char* json) {
   httpd_resp_set_status(req, status);
@@ -159,6 +164,11 @@ bool webServerBegin(guestmap::PlaceStore& store, guestmap::DropLog& log) {
   config.stack_size = 12288;
   config.lru_purge_enable = true;  // drop the oldest idle connection when full
   config.uri_match_fn = httpd_uri_match_wildcard;
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 5, 0)
+  config.max_req_hdr_len = kMaxHeaderBytes;
+#else
+#warning "This ESP32 platform is too old to raise the request header limit. Requests through Cloudflare may fail."
+#endif
 
   httpd_handle_t server = nullptr;
   if (httpd_start(&server, &config) != ESP_OK) return false;
