@@ -41,9 +41,12 @@ The Census API requires a key for every request; without one it answers with a "
 ```powershell
 npm install
 npm test        # rules, checked against small samples in test/fixtures
-npm run build   # reads data/, writes out/places.json and prints a summary
+npm run build   # reads data/, writes out/places.json, prints a summary, and embeds the list in the firmware
+npm run embed   # only the last step: turns the existing out/places.json into firmware source
 ```
 
 The summary shows counts per source, an estimate of the list's size on the chip, and spot checks for a few known places (Oshkosh, Omro, Cicero, Chicago, Toronto).
 
-`out/places.json` records the source file names, the rules, and the counts alongside the places, so any list can be traced back to how it was made. Turning it into firmware data comes next.
+`out/places.json` records the source file names, the rules, and the counts alongside the places, so any list can be traced back to how it was made.
+
+`npm run embed` writes the list to `src/generated/places.inc`, sorted by latitude so the chip can search it quickly (ADR-0005). That file isn't committed, so a fresh clone needs this step, and the one in `web/README.md`, before the firmware will build.

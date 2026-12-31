@@ -33,7 +33,9 @@ double distanceKm(Coord a, Coord b);
 Coord roundCoord(Coord c, int decimals);
 
 // The place closest to `point`, or nullptr if none is within `maxKm`
-// (or the list is empty).
+// (or the list is empty). `places` must be sorted by latitude, south to north:
+// the search starts at the point's latitude and works outward, so it only
+// checks a narrow band of the list (ADR-0005).
 const PlaceLocation* nearestPlace(Coord point, const PlaceLocation* places, size_t count, double maxKm);
 
 }  // namespace guestmap

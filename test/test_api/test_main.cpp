@@ -9,17 +9,17 @@
 
 using namespace guestmap;
 
-// A small place list matching web/mock/places.ts (mock IDs).
+// A small place list matching web/mock/places.ts (mock IDs). Sorted by latitude.
 static const PlaceLocation kLocations[] = {
-    {1, 44.0247f, -88.5426f},
-    {7, 41.8781f, -87.6298f},
     {8, 41.8456f, -87.7539f},
+    {7, 41.8781f, -87.6298f},
+    {1, 44.0247f, -88.5426f},
     {16, 51.5074f, -0.1278f},
 };
 static const PlaceInfo kInfo[] = {
-    {"Oshkosh", "Wisconsin", "US"},
-    {"Chicago", "Illinois", "US"},
     {"Cicero", "Illinois", "US"},
+    {"Chicago", "Illinois", "US"},
+    {"Oshkosh", "Wisconsin", "US"},
     {"London", "England", "GB"},
 };
 
@@ -170,8 +170,8 @@ void test_drop_far_from_any_place_is_rejected_without_using_the_cooldown() {
 
 void test_places_all_and_recent() {
   // Oshkosh: one drop 40 days ago and one today. Chicago: one drop 5 days ago.
-  store->addDrop(0, dayFromUnixSeconds(kNow - 40 * kDay));
-  store->addDrop(0, dayFromUnixSeconds(kNow));
+  store->addDrop(2, dayFromUnixSeconds(kNow - 40 * kDay));
+  store->addDrop(2, dayFromUnixSeconds(kNow));
   store->addDrop(1, dayFromUnixSeconds(kNow - 5 * kDay));
 
   Response all = handleApi(get("/api/places", "view=all"), *ctx);
@@ -182,13 +182,13 @@ void test_places_all_and_recent() {
   TEST_ASSERT_EQUAL_INT(config::kRecentWindowDays, a["windowDays"].as<int>());
   TEST_ASSERT_EQUAL_STRING("2027-01-20T18:04:00Z", a["generatedAt"].as<const char*>());
   TEST_ASSERT_EQUAL_size_t(2, a["places"].size());
-  TEST_ASSERT_EQUAL_STRING("Oshkosh", a["places"][0]["name"].as<const char*>());
-  TEST_ASSERT_EQUAL_UINT32(2, a["places"][0]["count"].as<uint32_t>());
-  TEST_ASSERT_EQUAL_UINT32(1, a["places"][1]["count"].as<uint32_t>());
+  TEST_ASSERT_EQUAL_STRING("Oshkosh", a["places"][1]["name"].as<const char*>());
+  TEST_ASSERT_EQUAL_UINT32(1, a["places"][0]["count"].as<uint32_t>());
+  TEST_ASSERT_EQUAL_UINT32(2, a["places"][1]["count"].as<uint32_t>());
 
   JsonDocument r = parse(handleApi(get("/api/places", "view=recent"), *ctx));
   TEST_ASSERT_EQUAL_STRING("recent", r["view"].as<const char*>());
-  TEST_ASSERT_EQUAL_UINT32(1, r["places"][0]["count"].as<uint32_t>());  // the 40-day-old Oshkosh drop is out
+  TEST_ASSERT_EQUAL_UINT32(1, r["places"][1]["count"].as<uint32_t>());  // the 40-day-old Oshkosh drop is out
 }
 
 void test_places_leaves_out_places_with_no_recent_drops() {

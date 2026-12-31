@@ -1,7 +1,10 @@
 #include <unity.h>
 
+#include <algorithm>
 #include <cmath>
 #include <limits>
+#include <random>
+#include <vector>
 
 #include "config.h"
 #include "geo.h"
@@ -9,11 +12,11 @@
 using guestmap::Coord;
 using guestmap::PlaceLocation;
 
-// A few real places (mock IDs), matching web/mock/places.ts.
+// A few real places (mock IDs), matching web/mock/places.ts. Sorted by latitude.
 static const PlaceLocation kPlaces[] = {
-    {1, 44.0247f, -88.5426f},  // Oshkosh
-    {7, 41.8781f, -87.6298f},  // Chicago
     {8, 41.8456f, -87.7539f},  // Cicero
+    {7, 41.8781f, -87.6298f},  // Chicago
+    {1, 44.0247f, -88.5426f},  // Oshkosh
     {16, 51.5074f, -0.1278f},  // London
 };
 static const size_t kPlaceCount = sizeof(kPlaces) / sizeof(kPlaces[0]);
@@ -118,6 +121,47 @@ void test_snapping_works_across_the_date_line() {
   TEST_ASSERT_EQUAL_UINT32(99, p->id);
 }
 
+// Distance to the nearest place by checking all of them, to compare against.
+static double nearestKmTheSlowWay(Coord point, const std::vector<PlaceLocation>& places) {
+  double best = std::numeric_limits<double>::infinity();
+  for (const PlaceLocation& p : places) best = std::min(best, guestmap::distanceKm(point, {p.lat, p.lon}));
+  return best;
+}
+
+void test_search_agrees_with_checking_every_place() {
+  std::mt19937 random(2027);  // fixed seed, so every run tests the same points
+  std::uniform_real_distribution<double> lat(-90.0, 90.0);
+  std::uniform_real_distribution<double> lon(-180.0, 180.0);
+
+  std::vector<PlaceLocation> places;
+  for (uint32_t id = 0; id < 5000; ++id) {
+    places.push_back({id, static_cast<float>(lat(random)), static_cast<float>(lon(random))});
+  }
+  std::sort(places.begin(), places.end(),
+            [](const PlaceLocation& a, const PlaceLocation& b) { return a.lat < b.lat; });
+
+  const double maxKm = guestmap::config::kMaxSnapKm;
+  for (int i = 0; i < 2000; ++i) {
+    const Coord point{lat(random), lon(random)};
+    const double expectedKm = nearestKmTheSlowWay(point, places);
+    const PlaceLocation* p = guestmap::nearestPlace(point, places.data(), places.size(), maxKm);
+    if (expectedKm > maxKm) {
+      TEST_ASSERT_NULL(p);
+    } else {
+      TEST_ASSERT_NOT_NULL(p);
+      TEST_ASSERT_DOUBLE_WITHIN(1e-9, expectedKm, guestmap::distanceKm(point, {p->lat, p->lon}));
+    }
+  }
+}
+
+void test_snapping_works_near_the_pole_from_any_longitude() {
+  // About 22 km apart over the pole, on opposite sides of the world by longitude.
+  const PlaceLocation nearPole[] = {{5, 89.9f, 0.0f}};
+  const PlaceLocation* p = guestmap::nearestPlace({89.9, 180.0}, nearPole, 1, 50.0);
+  TEST_ASSERT_NOT_NULL(p);
+  TEST_ASSERT_EQUAL_UINT32(5, p->id);
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_valid_coords_accept_ordinary_and_boundary_values);
@@ -134,5 +178,7 @@ int main() {
   RUN_TEST(test_place_exactly_at_the_limit_counts);
   RUN_TEST(test_empty_place_list_finds_nothing);
   RUN_TEST(test_snapping_works_across_the_date_line);
+  RUN_TEST(test_search_agrees_with_checking_every_place);
+  RUN_TEST(test_snapping_works_near_the_pole_from_any_longitude);
   return UNITY_END();
 }

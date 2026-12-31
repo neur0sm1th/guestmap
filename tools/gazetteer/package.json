@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Builds Guestmap's place list from GeoNames and Census files (ADR-0004).",
   "scripts": {
-    "build": "tsx src/build.ts",
+    "build": "tsx src/build.ts && npm run embed",
+    "embed": "tsx src/embed.ts",
     "test": "tsx --test test/*.test.ts",
     "typecheck": "tsc --noEmit"
   },

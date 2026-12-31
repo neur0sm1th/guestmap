@@ -21,7 +21,8 @@ struct PlaceInfo {
 
 class PlaceStore {
  public:
-  // `locations` and `info` are parallel arrays of `count` entries.
+  // `locations` and `info` are parallel arrays of `count` entries,
+  // sorted by latitude, south to north (see nearestPlace).
   // The store keeps pointers; the arrays must outlive it.
   PlaceStore(const PlaceLocation* locations, const PlaceInfo* info, size_t count);
 
