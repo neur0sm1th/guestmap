@@ -1,7 +1,7 @@
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "./style.css";
-import { ApiError, dropAt, getPlaces, whereAmI, type Place, type View } from "./api.ts";
+import { ApiError, dropAt, getPlaces, whereAmI, type DroppedPlace, type Place, type View } from "./api.ts";
 
 // ---- Map setup ----
 
@@ -53,6 +53,10 @@ map.on("dblclick", (e: L.LeafletMouseEvent) => {
 // ---- State and UI ----
 
 let view: View = "all";
+
+// This visitor's drops since the page loaded, by place ID. /api/places answers can be
+// up to a minute old (they're cached), so these fill in what the answer doesn't have yet.
+const ownDrops = new Map<number, DroppedPlace>();
 const dropButton = document.querySelector<HTMLButtonElement>("#drop")!;
 const status = document.querySelector<HTMLSpanElement>("#status")!;
 const viewButtons = document.querySelectorAll<HTMLButtonElement>(".views button");
@@ -62,9 +66,20 @@ function setStatus(text: string): void {
   status.textContent = text;
 }
 
+function withOwnDrops(places: Place[], forView: View): Place[] {
+  const byId = new Map(places.map((place) => [place.id, place]));
+  for (const own of ownDrops.values()) {
+    const count = forView === "recent" ? own.recentCount : own.count;
+    if (count > (byId.get(own.id)?.count ?? 0)) byId.set(own.id, { ...own, count });
+  }
+  return [...byId.values()];
+}
+
 async function refresh(): Promise<void> {
   try {
-    const { places, windowDays } = await getPlaces(view);
+    const response = await getPlaces(view);
+    const { windowDays } = response;
+    const places = withOwnDrops(response.places, response.view);
     recentButton.textContent = `Recent (${windowDays} days)`;
     circles.clearLayers();
     // Draw the biggest circles first so smaller neighbors (Cicero next to Chicago) stay on top and hoverable.
@@ -99,6 +114,7 @@ dropButton.addEventListener("click", async () => {
   setStatus("Dropping…");
   try {
     const place = await dropAt({ lat, lon: lng });
+    ownDrops.set(place.id, place);
     const where = [place.name, place.region || place.country].filter(Boolean).join(", ");
     setStatus(`Thanks! ${where} now has ${place.count} ${place.count === 1 ? "drop" : "drops"}.`);
     await refresh();

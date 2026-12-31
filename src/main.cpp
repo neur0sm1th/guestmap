@@ -1,6 +1,6 @@
 #include <Arduino.h>
 
-#include "api.h"
+#include "clock.h"
 #include "config.h"
 #include "place_list.h"
 #include "web_server.h"
@@ -42,10 +42,11 @@ void setup() {
   testLookup("Mid-Atlantic", {40.0, -40.0});
 
   wifiBegin();
-  Serial.println(webServerBegin() ? "Web server: started" : "Web server: FAILED to start");
+  Serial.println(webServerBegin(placeStore) ? "Web server: started" : "Web server: FAILED to start");
 }
 
 void loop() {
   wifiLoop();
+  clockLoop();
   delay(50);
 }

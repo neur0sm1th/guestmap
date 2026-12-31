@@ -161,7 +161,7 @@ async function handle(req: IncomingMessage, res: ServerResponse, url: URL): Prom
       .map((s) => ({ ...s.place, count: view === "all" ? s.allCount : recentCount(s, now) }))
       .filter((p) => p.count > 0);
     // Real device sends public, max-age=60. The mock sends no-store so you see changes immediately.
-    sendJson(res, 200, { view, windowDays: RECENT_WINDOW_DAYS, generatedAt: new Date(now).toISOString(), places }, { "Cache-Control": "no-store" });
+    sendJson(res, 200, { view, windowDays: RECENT_WINDOW_DAYS, generatedAt: new Date(now).toISOString(), places }, { "Cache-Control": "public, max-age=60" });
     return;
   }
 
