@@ -27,4 +27,6 @@ Open the URL Vite prints (usually http://localhost:5173).
 npm run build
 ```
 
-Type-checks, then writes static files to `dist/`. These are what the ESP32 will eventually serve.
+Type-checks, writes static files to `dist/`, then gzips them into `src/generated/web_assets.h` for the firmware (ADR-0003). The ESP32 serves them from there.
+
+Run this before building the firmware, and again whenever anything in `web/` changes. Then upload from PlatformIO as usual. The build prints each file's size and fails if the gzipped total goes over 256 KB.
