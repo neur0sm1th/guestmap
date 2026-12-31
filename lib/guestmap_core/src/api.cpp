@@ -115,17 +115,23 @@ Response handleDrop(const Request& req, ApiContext& ctx) {
   }
 
   const DayNumber today = dayFromUnixSeconds(req.nowUnix);
-  const PlaceCounts& counts = ctx.store.addDrop(index, today);
+  const PlaceCounts* counts = ctx.log.record(index, today);
+  if (counts == nullptr) {
+    return errorResponse(503, "unavailable", "Your drop couldn't be saved. Please try again later.");
+  }
   ctx.limiter.record(req.clientIp, req.nowUnix);
 
   JsonDocument doc;
   JsonObject place = doc["place"].to<JsonObject>();
-  writePlace(place, ctx.store, index, counts.allTime());
-  place["recentCount"] = counts.recent(today, ctx.recentWindowDays);
+  writePlace(place, ctx.store, index, counts->allTime());
+  place["recentCount"] = counts->recent(today, ctx.recentWindowDays);
   return jsonResponse(201, doc);
 }
 
 Response handlePlaces(const Request& req, ApiContext& ctx) {
+  // An empty map would look like the drops were gone, so say what's really wrong.
+  if (!ctx.log.ready()) return errorResponse(503, "unavailable", "The saved drops couldn't be loaded.");
+
   std::string view = queryParam(req.query, "view");
   if (view.empty()) view = "all";
   if (view != "all" && view != "recent") {

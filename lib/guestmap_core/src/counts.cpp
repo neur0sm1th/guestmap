@@ -16,8 +16,8 @@ bool PlaceCounts::holdsDay(DayNumber day) const {
   return day <= newestDay_ && newestDay_ - day < static_cast<DayNumber>(kDays);
 }
 
-void PlaceCounts::addDrop(DayNumber day) {
-  if (total_ < UINT32_MAX) ++total_;
+void PlaceCounts::addDrops(DayNumber day, uint32_t drops) {
+  total_ = drops < UINT32_MAX - total_ ? total_ + drops : UINT32_MAX;
 
   if (day > newestDay_) {
     // Moving forward: clear the buckets for the days being skipped over,
@@ -32,7 +32,8 @@ void PlaceCounts::addDrop(DayNumber day) {
 
   if (holdsDay(day)) {
     uint16_t& bucket = buckets_[day % kDays];
-    if (bucket < kBucketMax) ++bucket;
+    const uint32_t room = kBucketMax - bucket;
+    bucket = static_cast<uint16_t>(bucket + (drops < room ? drops : room));
   }
 }
 
@@ -47,6 +48,19 @@ uint32_t PlaceCounts::recent(DayNumber today, int windowDays) const {
     if (holdsDay(day)) sum += buckets_[day % kDays];
   }
   return sum;
+}
+
+void PlaceCounts::forEachDay(const std::function<void(DayNumber day, uint32_t drops)>& use) const {
+  uint32_t inBuckets = 0;
+  for (const uint16_t drops : buckets_) inBuckets += drops;
+  if (total_ > inBuckets) use(0, total_ - inBuckets);
+
+  for (int i = kDays - 1; i >= 0; --i) {
+    if (newestDay_ < static_cast<DayNumber>(i)) continue;  // before day 0
+    const DayNumber day = newestDay_ - i;
+    const uint16_t drops = buckets_[day % kDays];
+    if (drops > 0) use(day, drops);
+  }
 }
 
 }  // namespace guestmap

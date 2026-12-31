@@ -5,6 +5,7 @@
 
 #include "api.h"
 #include "config.h"
+#include "../memory_storage.h"
 #include "time_format.h"
 
 using namespace guestmap;
@@ -28,16 +29,23 @@ static const int64_t kDay = 86400;
 
 static PlaceStore* store = nullptr;
 static RateLimiter* limiter = nullptr;
+static MemoryStorage* storage = nullptr;
+static DropLog* dropLog = nullptr;
 static ApiContext* ctx = nullptr;
 
 void setUp() {
   store = new PlaceStore(kLocations, kInfo, 4);
   limiter = new RateLimiter(config::kDropCooldownSeconds, config::kRateLimitMaxClients);
-  ctx = new ApiContext{*store, *limiter, config::kRecentWindowDays, config::kMaxSnapKm, config::kMaxRequestBodyBytes};
+  storage = new MemoryStorage();
+  dropLog = new DropLog(*storage, *store);
+  dropLog->load();
+  ctx = new ApiContext{*store, *limiter, *dropLog, config::kRecentWindowDays, config::kMaxSnapKm, config::kMaxRequestBodyBytes};
 }
 
 void tearDown() {
   delete ctx;
+  delete dropLog;
+  delete storage;
   delete limiter;
   delete store;
 }
@@ -236,6 +244,21 @@ void test_rate_limiter_memory_is_bounded() {
   TEST_ASSERT_EQUAL_INT64(60, small.retryAfter("client-9", kNow));  // the newest is still remembered
 }
 
+void test_drop_that_cannot_be_saved_is_an_error_without_using_the_cooldown() {
+  storage->failAppends = true;
+  TEST_ASSERT_EQUAL_INT(503, handleApi(drop("{\"lat\":44.02,\"lon\":-88.54}"), *ctx).status);
+  storage->failAppends = false;
+  TEST_ASSERT_EQUAL_INT(201, handleApi(drop("{\"lat\":44.02,\"lon\":-88.54}"), *ctx).status);
+}
+
+void test_places_is_unavailable_when_saved_drops_did_not_load() {
+  storage->failReads = true;
+  DropLog unloaded(*storage, *store);
+  unloaded.load();
+  ApiContext broken{*store, *limiter, unloaded, config::kRecentWindowDays, config::kMaxSnapKm, config::kMaxRequestBodyBytes};
+  TEST_ASSERT_EQUAL_INT(503, handleApi(get("/api/places"), broken).status);
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_whereami_rounds_cloudflare_location);
@@ -254,5 +277,7 @@ int main() {
   RUN_TEST(test_unknown_path_and_wrong_method_are_not_found);
   RUN_TEST(test_iso_time_format);
   RUN_TEST(test_rate_limiter_memory_is_bounded);
+  RUN_TEST(test_drop_that_cannot_be_saved_is_an_error_without_using_the_cooldown);
+  RUN_TEST(test_places_is_unavailable_when_saved_drops_did_not_load);
   return UNITY_END();
 }

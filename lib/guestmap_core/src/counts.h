@@ -4,6 +4,7 @@
 // for the recent view. No Arduino or ESP32 dependencies.
 
 #include <cstdint>
+#include <functional>
 
 #include "config.h"
 
@@ -21,13 +22,21 @@ class PlaceCounts {
 
   // Records one drop on the given day. Drops older than the bucket range
   // (for example after a large clock correction) still count toward allTime().
-  void addDrop(DayNumber day);
+  void addDrop(DayNumber day) { addDrops(day, 1); }
+
+  // Records several drops on the given day at once.
+  void addDrops(DayNumber day, uint32_t drops);
 
   uint32_t allTime() const { return total_; }
 
   // Drops from `today` and the (windowDays - 1) days before it.
   // windowDays is clamped to 1..kDays.
   uint32_t recent(DayNumber today, int windowDays) const;
+
+  // Calls `use(day, drops)` for everything counted, oldest first: day 0 for drops no
+  // daily bucket holds, then each day that has any. Passing the same values to
+  // addDrops on an empty PlaceCounts recreates this one.
+  void forEachDay(const std::function<void(DayNumber day, uint32_t drops)>& use) const;
 
  private:
   uint32_t total_ = 0;

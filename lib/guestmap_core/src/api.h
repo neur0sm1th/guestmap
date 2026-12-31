@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <string>
 
+#include "drop_log.h"
 #include "place_store.h"
 #include "rate_limiter.h"
 
@@ -38,6 +39,7 @@ struct Response {
 struct ApiContext {
   PlaceStore& store;
   RateLimiter& limiter;
+  DropLog& log;
   int recentWindowDays;
   double maxSnapKm;
   size_t maxBodyBytes;

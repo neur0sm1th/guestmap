@@ -18,4 +18,27 @@ const PlaceCounts& PlaceStore::addDrop(size_t index, DayNumber day) {
   return counts;
 }
 
+void PlaceStore::restore(uint32_t placeId, DayNumber day, uint32_t drops) {
+  unmatched_[placeId].addDrops(day, drops);
+}
+
+void PlaceStore::finishRestore() {
+  // One pass over the list, rather than a search of the list for each place.
+  for (size_t i = 0; i < count_ && !unmatched_.empty(); ++i) {
+    const auto found = unmatched_.find(locations_[i].id);
+    if (found == unmatched_.end()) continue;
+    counts_[i] = found->second;
+    unmatched_.erase(found);
+  }
+}
+
+void PlaceStore::forEachSaved(
+    const std::function<void(uint32_t placeId, DayNumber day, uint32_t drops)>& use) const {
+  const auto save = [&use](uint32_t placeId, const PlaceCounts& counts) {
+    counts.forEachDay([&](DayNumber day, uint32_t drops) { use(placeId, day, drops); });
+  };
+  for (const auto& entry : counts_) save(locations_[entry.first].id, entry.second);
+  for (const auto& entry : unmatched_) save(entry.first, entry.second);
+}
+
 }  // namespace guestmap

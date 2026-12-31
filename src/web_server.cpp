@@ -148,11 +148,12 @@ bool addRoute(httpd_handle_t server, const char* uri, httpd_method_t method, esp
 
 }  // namespace
 
-bool webServerBegin(guestmap::PlaceStore& store) {
+bool webServerBegin(guestmap::PlaceStore& store, guestmap::DropLog& log) {
   static guestmap::RateLimiter limiter(guestmap::config::kDropCooldownSeconds,
                                        guestmap::config::kRateLimitMaxClients);
-  static guestmap::ApiContext context{store, limiter, guestmap::config::kRecentWindowDays,
-                                      guestmap::config::kMaxSnapKm, guestmap::config::kMaxRequestBodyBytes};
+  static guestmap::ApiContext context{
+      store, limiter, log, guestmap::config::kRecentWindowDays, guestmap::config::kMaxSnapKm,
+      guestmap::config::kMaxRequestBodyBytes};
 
   httpd_config_t config = HTTPD_DEFAULT_CONFIG();
   config.stack_size = 12288;
