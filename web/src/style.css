@@ -1,3 +1,5 @@
+@import "./fonts.css";
+
 /* Colors that go with the matt365.net homepage. */
 :root {
   --bg: #ffffff;
@@ -11,13 +13,19 @@
   --circle: #5e35b1;
   --circle-edge: #ffffff;
   --pin: #ff2d87;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: Roboto, Helvetica, Arial, sans-serif; /* the same as MudBlazor */
   color: var(--text);
   background: var(--bg);
 }
 
 * {
   box-sizing: border-box;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 500;
 }
 
 html,
@@ -80,7 +88,7 @@ body {
 .views button[aria-pressed="true"] {
   background: #ffffff;
   color: var(--accent);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* Keeps the bar on one line on phones. */
@@ -138,7 +146,7 @@ body {
   border-radius: 6px;
   padding: 0.55rem 1.2rem;
   font: inherit;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -155,6 +163,11 @@ body {
   margin: 0.8rem 0 0;
   font-size: 0.8rem;
   color: var(--muted);
+}
+
+/* Leaflet sets its own font on the map. */
+.leaflet-container {
+  font-family: inherit;
 }
 
 /* Leaflet draws the circles; this gives them their colors. */

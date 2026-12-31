@@ -24,6 +24,7 @@ const CONTENT_TYPES = {
   ".png": "image/png",
   ".ico": "image/x-icon",
   ".txt": "text/plain; charset=utf-8",
+  ".woff2": "font/woff2",
 };
 
 // Vite puts files with a content hash in their name under assets/, so they can
