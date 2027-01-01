@@ -90,6 +90,7 @@ Codes: `invalid_coordinates`, `body_too_large`, `no_place_nearby`, `rate_limited
 - **Request bodies** are capped at 256 bytes, and anything larger gets `413` before it’s parsed.
 - **Rate limit on drops:** one drop per visitor address per 60 seconds by default (GUESTMAP\_DROP\_COOLDOWN\_SECONDS on the device). Drops that fail don’t start the cooldown. A refused drop gets `429` with a `Retry-After` header in seconds. Cloudflare rules add a second, coarser limit in front.
 - **Timeouts:** the device closes any connection that hasn’t sent a complete request within a few seconds.
+- **Cloudflare must pass these through.** The cache rule for `/api/places` has **Browser TTL** set to **Respect origin TTL**. Without it, Cloudflare told browsers to keep the list for 4 hours (`max-age=14400`), and returning visitors didn't see new pins (found Jan 1, 2027).
 
 ## Open questions and later additions
 
