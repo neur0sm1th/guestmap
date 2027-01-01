@@ -150,7 +150,9 @@ async function start(): Promise<void> {
     const suggestion = await whereAmI();
     if (suggestion) {
       pin.setLatLng([suggestion.lat, suggestion.lon]);
-      map.setView([suggestion.lat, suggestion.lon], 6);
+      // Open wide enough to show every drop, but no closer than the visitor's region.
+      const spots = [suggestion, ...shown].map(({ lat, lon }) => L.latLng(lat, lon));
+      map.fitBounds(L.latLngBounds(spots), { maxZoom: 6, padding: [40, 40] });
     }
   } catch {
     // No suggestion: stay on the world view with the pin in the middle.
