@@ -24,7 +24,7 @@ Turns the nightly backups from `pi5` back into a drop log the chip can read (ADR
    & "$env:USERPROFILE\.platformio\penv\Scripts\platformio.exe" run --environment esp32s3 --target uploadfs
    ```
 
-4. **Check it.** Open the Serial Monitor and tap **RST**. The `Drops:` line should show the same totals as step 1.
+4. **Check it.** Open the Serial Monitor and tap **RST**. The `Drops:` line should show the same totals as step 1. If the place list has lost a town since the backup, a second line counts that town's drops as "unlisted". Add the two lines together. Those drops are safe on the chip, and they return to the map if the town returns to the list.
 
 5. **Delete the `data/` folder**, so an old copy can't be uploaded by mistake later.
 

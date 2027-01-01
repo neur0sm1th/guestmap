@@ -32,6 +32,12 @@ void PlaceStore::finishRestore() {
   }
 }
 
+uint32_t PlaceStore::unlistedDrops() const {
+  uint32_t total = 0;
+  for (const auto& entry : unmatched_) total += entry.second.allTime();
+  return total;
+}
+
 void PlaceStore::forEachSaved(
     const std::function<void(uint32_t placeId, DayNumber day, uint32_t drops)>& use) const {
   const auto save = [&use](uint32_t placeId, const PlaceCounts& counts) {

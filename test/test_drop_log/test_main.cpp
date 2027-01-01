@@ -200,6 +200,28 @@ void test_drops_for_a_place_missing_from_the_list_are_kept() {
   TEST_ASSERT_EQUAL_UINT32(1, chip.allTime(kChicago));
 }
 
+void test_unlisted_drops_are_counted_apart() {
+  MemoryStorage storage;
+  {
+    Chip chip(storage);
+    for (int i = 0; i < 3; ++i) chip.log.record(kOshkosh, kToday);
+    chip.log.record(kChicago, kToday);
+    TEST_ASSERT_EQUAL_UINT32(0, chip.store.unlistedDrops());
+    TEST_ASSERT_EQUAL_size_t(0, chip.store.unlistedPlaces());
+  }
+  {
+    PlaceStore store(kLocations, kInfo, 2);  // a list without Oshkosh
+    DropLog log(storage, store);
+    TEST_ASSERT_TRUE(log.load());
+    TEST_ASSERT_EQUAL_size_t(1, store.counts().size());
+    TEST_ASSERT_EQUAL_UINT32(3, store.unlistedDrops());
+    TEST_ASSERT_EQUAL_size_t(1, store.unlistedPlaces());
+  }
+  Chip chip(storage);  // Oshkosh is back in the list, and so are its drops
+  TEST_ASSERT_EQUAL_UINT32(3, chip.allTime(kOshkosh));
+  TEST_ASSERT_EQUAL_UINT32(0, chip.store.unlistedDrops());
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_first_start_is_empty_and_ready);
@@ -212,5 +234,6 @@ int main() {
   RUN_TEST(test_failed_condensing_loses_nothing_and_keeps_saving);
   RUN_TEST(test_unreadable_storage_is_never_written_over);
   RUN_TEST(test_drops_for_a_place_missing_from_the_list_are_kept);
+  RUN_TEST(test_unlisted_drops_are_counted_apart);
   return UNITY_END();
 }

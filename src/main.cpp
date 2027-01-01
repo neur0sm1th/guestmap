@@ -45,6 +45,11 @@ void loadDrops() {
   Serial.printf("Drops: %u at %u places (%u records, %u ms)\n", static_cast<unsigned>(total),
                 static_cast<unsigned>(placeStore.counts().size()), static_cast<unsigned>(dropLog.records()),
                 static_cast<unsigned>(millis() - start));
+  if (placeStore.unlistedPlaces() > 0) {
+    Serial.printf("Drops: %u more in unlisted places (%u), saved but not on the map\n",
+                  static_cast<unsigned>(placeStore.unlistedDrops()),
+                  static_cast<unsigned>(placeStore.unlistedPlaces()));
+  }
   if (dropLog.damagedRecords() > 0) {
     Serial.printf("Drops: skipped %u damaged records\n", static_cast<unsigned>(dropLog.damagedRecords()));
   }

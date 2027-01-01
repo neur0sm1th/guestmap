@@ -50,6 +50,11 @@ class PlaceStore {
   // Places with at least one drop, keyed by index (sorted, so output is stable).
   const std::map<size_t, PlaceCounts>& counts() const { return counts_; }
 
+  // Restored drops whose place is no longer in the list. They're kept and saved, but
+  // they aren't in counts(), so anything that reports a total should mention them.
+  size_t unlistedPlaces() const { return unmatched_.size(); }
+  uint32_t unlistedDrops() const;
+
  private:
   const PlaceLocation* locations_;
   const PlaceInfo* info_;
