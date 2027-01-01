@@ -11,6 +11,7 @@
 #include "api.h"
 #include "clock.h"
 #include "config.h"
+#include "visitor_light.h"
 
 #if !__has_include("generated/web_assets.h")
 #error "The front end hasn't been built. Run `npm install` and `npm run build` in web/, then build the firmware again."
@@ -111,6 +112,7 @@ esp_err_t handleApiRequest(httpd_req_t* req) {
   if (req->content_len <= context.maxBodyBytes && !readBody(req, &request.body)) return ESP_FAIL;
 
   const guestmap::Response response = guestmap::handleApi(request, context);
+  if (response.status == 201) visitorLightFlash();  // only a saved drop answers 201
 
   httpd_resp_set_status(req, statusLine(response.status));
   httpd_resp_set_type(req, "application/json; charset=utf-8");

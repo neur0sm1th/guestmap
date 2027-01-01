@@ -6,6 +6,7 @@
 #include "drop_log.h"
 #include "flash_storage.h"
 #include "place_list.h"
+#include "visitor_light.h"
 #include "web_server.h"
 #include "wifi_link.h"
 
@@ -77,5 +78,6 @@ void loop() {
   wifiLoop();
   clockLoop();
   webServerLoop();
+  visitorLightLoop();
   delay(50);
 }
